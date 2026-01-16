@@ -22,7 +22,7 @@ collection = get_collection()
 def send_email(trainer_name, trainer_email, client, from_date, to_date, start, end):
     body = f"""Dear {trainer_name},
 
-You have a training schedule at {client} from {from_date} till {to_date}
+You have a training scheduled at {client} from {from_date} till {to_date}
 with timings from {start} till {end}.
 
 Regards,
@@ -174,4 +174,5 @@ if menu == "View & Edit Schedules":
                     delete_schedule(record["_id"])
                     st.warning("Schedule deleted successfully")
                     st.rerun()
+
 
