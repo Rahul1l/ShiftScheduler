@@ -41,6 +41,10 @@ KPMG Team
         )
         server.send_message(msg)
 
+# ------------------ DELETE FUNCTION ------------------
+def delete_schedule(record_id):
+    collection.delete_one({"_id": ObjectId(record_id)})
+
 # ------------------ UI ------------------
 st.title("📅 ShiftScheduler")
 
@@ -74,7 +78,7 @@ if menu == "Add Schedule":
                 "start_time": str(start_time),
                 "end_time": str(end_time)
             })
-            st.success("✅ Schedule saved to MongoDB Atlas")
+            st.success("✅ Schedule saved successfully")
         else:
             st.error("❌ Please fill all required fields")
 
@@ -87,19 +91,33 @@ if menu == "View & Edit Schedules":
     if not records:
         st.info("No schedules available.")
     else:
+        # Display table
         df = pd.DataFrame(records).drop(columns=["_id"])
         st.dataframe(df, use_container_width=True)
 
         st.divider()
 
+        # Editable rows
         for record in records:
             with st.expander(f"{record['trainer_name']} | {record['client_name']}"):
                 col1, col2, col3 = st.columns(3)
 
                 with col1:
-                    name = st.text_input("Trainer Name", record["trainer_name"], key=f"name{record['_id']}")
-                    email = st.text_input("Trainer Email", record["trainer_email"], key=f"email{record['_id']}")
-                    client = st.text_input("Client Name", record["client_name"], key=f"client{record['_id']}")
+                    name = st.text_input(
+                        "Trainer Name",
+                        record["trainer_name"],
+                        key=f"name{record['_id']}"
+                    )
+                    email = st.text_input(
+                        "Trainer Email",
+                        record["trainer_email"],
+                        key=f"email{record['_id']}"
+                    )
+                    client = st.text_input(
+                        "Client Name",
+                        record["client_name"],
+                        key=f"client{record['_id']}"
+                    )
 
                 with col2:
                     from_d = st.date_input(
@@ -125,8 +143,9 @@ if menu == "View & Edit Schedules":
                         key=f"end{record['_id']}"
                     )
 
-                col_a, col_b = st.columns(2)
+                col_a, col_b, col_c = st.columns(3)
 
+                # UPDATE
                 if col_a.button("💾 Update", key=f"update{record['_id']}"):
                     collection.update_one(
                         {"_id": ObjectId(record["_id"])},
@@ -142,9 +161,16 @@ if menu == "View & Edit Schedules":
                     )
                     st.success("Updated successfully")
 
+                # SEND EMAIL
                 if col_b.button("📧 Send Email", key=f"send{record['_id']}"):
                     try:
                         send_email(name, email, client, from_d, to_d, start, end)
                         st.success("Email sent successfully")
                     except Exception as e:
                         st.error(f"Email failed: {e}")
+
+                # DELETE
+                if col_c.button("🗑 Delete", key=f"delete{record['_id']}"):
+                    delete_schedule(record["_id"])
+                    st.warning("Schedule deleted successfully")
+                    st.experimental_rerun()
