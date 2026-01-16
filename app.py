@@ -173,4 +173,5 @@ if menu == "View & Edit Schedules":
                 if col_c.button("🗑 Delete", key=f"delete{record['_id']}"):
                     delete_schedule(record["_id"])
                     st.warning("Schedule deleted successfully")
-                    st.experimental_rerun()
+                    st.rerun()
+
